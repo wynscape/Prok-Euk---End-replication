@@ -8,19 +8,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>The End Replication Problem | Wynscape</title>
+    <title>End Replication Problem | Wynscape</title>
     <style>
         :root {
-            --primary: #6366f1; /* Indigo */
-            --accent: #ec4899; /* Pink for Telomeres */
-            --coding: #3b82f6; /* Blue for Coding DNA */
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #1e293b;
-            --text-sub: #64748b;
-            --danger: #ef4444;
-            --radius: 16px;
-            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            /* Earth Tone Palette */
+            --bg-color: #F2EFE9;       /* Light Beige/Paper */
+            --card-bg: #FCFBF9;        /* Off-white */
+            --text-main: #3E2723;      /* Dark Espresso */
+            --text-sub: #5D4037;       /* Muted Earth */
+            --primary: #6D4C41;        /* Cocoa */
+            --primary-dark: #4E342E;   /* Darker Cocoa */
+            --accent-coding: #8D6E63;  /* Clay */
+            --accent-telo: #D7CCC8;    /* Sand/Bone */
+            --highlight: #BC4B51;      /* Terracotta (for warning/caps) */
+            --radius: 8px;
+            --shadow: 0 2px 5px rgba(62, 39, 35, 0.1);
         }
 
         * {
@@ -30,182 +32,191 @@
         }
 
         body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg);
+            font-family: Arial, Helvetica, sans-serif; /* Requested Font */
+            background-color: var(--bg-color);
             color: var(--text-main);
             margin: 0;
             padding: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
-            min-height: 100vh;
+            height: 100vh; /* Fixed height for single screen feel */
+            overflow: hidden; /* Prevent scrolling if possible */
         }
 
         .container {
             width: 100%;
-            max-width: 600px;
-            padding: 20px;
+            max-width: 500px;
+            height: 100%;
+            padding: 15px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            justify-content: space-between;
         }
 
         /* Typography */
-        header { text-align: center; margin-bottom: 10px; }
-        h1 { font-size: 1.5rem; margin: 0; letter-spacing: -0.02em; color: var(--text-main); }
-        .subtitle { font-size: 0.875rem; color: var(--text-sub); margin-top: 4px; }
-        
-        /* Components */
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text-main);
+            white-space: nowrap; /* Force one line */
+            letter-spacing: -0.5px;
+        }
+
+        h2 {
+            font-size: 0.95rem;
+            font-weight: 400;
+            margin: 4px 0 0 0;
+            color: var(--text-sub);
+        }
+
+        /* Card Layout */
         .card {
             background: var(--card-bg);
             border-radius: var(--radius);
             box-shadow: var(--shadow);
-            padding: 20px;
+            padding: 10px;
+            border: 1px solid #E0D8D0;
+            margin-bottom: 8px;
             position: relative;
-            overflow: hidden;
         }
 
-        .canvas-container {
-            position: relative;
-            width: 100%;
-            height: 220px;
-            background: #f1f5f9;
-            border-radius: 12px;
-            margin-bottom: 10px;
+        /* Canvas Wrapper */
+        .vis-container {
+            flex-grow: 1; /* Take available space */
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .graph-container {
+            height: 120px; /* Fixed small height for graph */
+            flex-shrink: 0;
         }
 
         canvas {
             display: block;
             width: 100%;
             height: 100%;
-            border-radius: 12px;
+            border-radius: 4px;
+            background: #F9F7F5;
         }
 
-        .tag {
+        /* Overlays */
+        .label-overlay {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            background: rgba(255,255,255,0.95);
-            padding: 4px 10px;
-            border-radius: 6px;
+            top: 15px;
+            left: 15px;
             font-size: 0.75rem;
-            font-weight: 700;
             color: var(--text-sub);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            font-weight: bold;
+            opacity: 0.8;
             pointer-events: none;
+        }
+
+        .status-readout {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            background: rgba(255,255,255,0.8);
+            padding: 2px 6px;
+            border-radius: 4px;
         }
 
         /* Controls */
         .controls {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 15px;
+            box-shadow: 0 -2px 10px rgba(62, 39, 35, 0.05);
+            flex-shrink: 0;
         }
 
-        .slider-group {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .slider-header {
+        .slider-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-weight: 600;
-            font-size: 0.9rem;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
         }
 
-        .generation-badge {
-            background: var(--primary);
-            color: white;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-variant-numeric: tabular-nums;
-        }
-
+        /* Earthy Slider */
         input[type=range] {
             -webkit-appearance: none;
             width: 100%;
             background: transparent;
+            margin: 10px 0;
         }
 
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            height: 28px;
-            width: 28px;
+            height: 24px;
+            width: 24px;
             border-radius: 50%;
-            background: white;
-            border: 2px solid var(--primary);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-            margin-top: -12px;
+            background: var(--primary);
+            border: 2px solid #F2EFE9;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            margin-top: -10px;
             cursor: pointer;
-            transition: transform 0.1s;
         }
 
-        input[type=range]::-webkit-slider-thumb:active { transform: scale(1.1); background: var(--primary); }
-        
         input[type=range]::-webkit-slider-runnable-track {
             width: 100%;
-            height: 6px;
-            background: #e2e8f0;
-            border-radius: 3px;
+            height: 4px;
+            background: #D7CCC8;
+            border-radius: 2px;
         }
 
-        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-        button {
-            border: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.2s;
-        }
-
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
-        
-        .btn-outline { background: transparent; border: 1px solid #cbd5e1; color: var(--text-sub); }
-        .btn-outline:active { background: #f8fafc; }
-
-        /* Status & Education */
-        .status-grid {
+        /* Buttons */
+        .btn-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr 2fr;
             gap: 10px;
             margin-top: 5px;
         }
 
-        .stat-item {
-            background: #f8fafc;
-            padding: 10px;
-            border-radius: 8px;
-            text-align: center;
+        button {
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: Arial, sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
         }
 
-        .stat-label { font-size: 0.7rem; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.05em; }
-        .stat-val { font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
-        .warning { color: var(--danger); }
-
-        .edu-box {
-            font-size: 0.85rem;
-            line-height: 1.6;
+        .btn-reset {
+            background: #EFEBE9;
             color: var(--text-sub);
-            border-left: 3px solid var(--accent);
-            padding-left: 15px;
-            margin-top: 10px;
+            border: 1px solid #D7CCC8;
+        }
+
+        .btn-action {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-action:active {
+            background: var(--primary-dark);
         }
 
         footer {
-            margin-top: auto;
-            padding: 20px;
+            font-size: 0.65rem;
+            color: #A1887F;
             text-align: center;
-            font-size: 0.75rem;
-            color: #94a3b8;
-            border-top: 1px solid #e2e8f0;
-            width: 100%;
+            margin-top: 5px;
+            flex-shrink: 0;
         }
     </style>
 </head>
@@ -213,65 +224,46 @@
 
 <div class="container">
     <header>
-        <h1>Telomere Shortening</h1>
-        <div class="subtitle">The End Replication Problem</div>
+        <h1>Prok and Euk Gene Exp I</h1>
+        <h2>End replication problem</h2>
     </header>
 
-    <!-- Visualizer -->
-    <div class="card">
-        <div class="canvas-container">
-            <div class="tag">Chromosome Visualizer</div>
-            <canvas id="chromoCanvas"></canvas>
-        </div>
-        <div class="status-grid">
-            <div class="stat-item">
-                <div class="stat-label">Telomere Length</div>
-                <div class="stat-val" id="teloLength">100%</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-label">Cell Status</div>
-                <div class="stat-val" id="cellStatus">Healthy</div>
-            </div>
-        </div>
+    <!-- Main Visualizer (Flexible Height) -->
+    <div class="card vis-container">
+        <span class="label-overlay">Linear Chromosome</span>
+        <canvas id="mainCanvas"></canvas>
+        <div class="status-readout" id="statusText">Healthy</div>
     </div>
 
-    <!-- Graph -->
-    <div class="card">
-        <div class="canvas-container" style="height: 160px;">
-            <div class="tag">Repeats vs Divisions</div>
-            <canvas id="graphCanvas"></canvas>
-        </div>
-        <div class="edu-box">
-            <strong>A Level Biology:</strong> DNA Polymerase can only replicate 5' to 3'. On the <em>lagging strand</em>, primer removal leaves a gap at the 5' end that cannot be filled. This shortens the chromosome with every division.
-        </div>
+    <!-- Graph (Fixed Height) -->
+    <div class="card graph-container">
+        <span class="label-overlay">Telomere Length</span>
+        <canvas id="graphCanvas"></canvas>
     </div>
 
     <!-- Controls -->
-    <div class="card controls">
-        <div class="slider-group">
-            <div class="slider-header">
-                <label>Cell Divisions (Generations)</label>
-                <span class="generation-badge" id="genDisplay">0</span>
-            </div>
-            <input type="range" id="genSlider" min="0" max="55" value="0" step="1">
+    <div class="controls">
+        <div class="slider-row">
+            <span>Cell Divisions: <strong id="divCount">0</strong></span>
+            <span style="font-size: 0.75rem; color: var(--highlight);">Hayflick Limit: ~50</span>
         </div>
+        
+        <input type="range" id="slider" min="0" max="55" value="0" step="0.5">
 
-        <div class="btn-group">
-            <button class="btn-outline" id="resetBtn">Reset</button>
-            <button class="btn-primary" id="autoBtn">Auto-Replicate</button>
+        <div class="btn-row">
+            <button class="btn-reset" id="btnReset">Reset</button>
+            <button class="btn-action" id="btnPlay">Start Replication</button>
         </div>
     </div>
-</div>
 
-<footer>
-    &copy; 2024 Wynscape Education. All rights reserved.<br>
-    Authorized for educational use only.
-</footer>
+    <footer>
+        &copy; Wynscape Education. All rights reserved.
+    </footer>
+</div>
 
 <script>
 /**
  * PROTECTED CONTENT
- * Security Script
  */
 (function() {
     document.addEventListener('contextmenu', e => e.preventDefault());
@@ -283,308 +275,235 @@
 })();
 
 /**
- * Interactive Logic
+ * Logic
  */
-const chromoCanvas = document.getElementById('chromoCanvas');
+const mainCanvas = document.getElementById('mainCanvas');
 const graphCanvas = document.getElementById('graphCanvas');
-const chromoCtx = chromoCanvas.getContext('2d');
+const mainCtx = mainCanvas.getContext('2d');
 const graphCtx = graphCanvas.getContext('2d');
 
-// State
-const STATE = {
+let state = {
     division: 0,
-    maxDivisions: 50, // Hayflick limit approx
-    telomereMax: 100, // Arbitrary units
-    telomereCurrent: 100,
-    codingIntegrity: 100,
-    lossPerDiv: 2, // How much is lost per division
+    maxDivisions: 50,
     isPlaying: false,
-    animFrame: null
+    animId: null
 };
 
-// Resize Handling
+// Colors from CSS
+const colCoding = '#8D6E63'; // Clay
+const colTelo = '#BC4B51';   // Terracotta/Reddish for ends
+const colBg = '#F9F7F5';
+const colGraphLine = '#6D4C41';
+
 function resize() {
-    const parent = chromoCanvas.parentElement;
-    chromoCanvas.width = parent.clientWidth;
-    chromoCanvas.height = parent.clientHeight;
-    
-    const gParent = graphCanvas.parentElement;
-    graphCanvas.width = gParent.clientWidth;
-    graphCanvas.height = gParent.clientHeight;
-    
+    mainCanvas.width = mainCanvas.clientWidth;
+    mainCanvas.height = mainCanvas.clientHeight;
+    graphCanvas.width = graphCanvas.clientWidth;
+    graphCanvas.height = graphCanvas.clientHeight;
     draw();
 }
 window.addEventListener('resize', resize);
 
-// Logic Updates
-function updateState(newGen) {
-    STATE.division = Math.min(Math.max(0, newGen), 55);
+function update(val) {
+    state.division = parseFloat(val);
     
-    // Calculate Telomere Length
-    // Linear loss
-    let loss = STATE.division * STATE.lossPerDiv;
-    STATE.telomereCurrent = Math.max(0, STATE.telomereMax - loss);
-    
-    // Check Coding DNA damage
-    // If loss exceeds max telomere, we eat into coding DNA
-    if (loss > STATE.telomereMax) {
-        let codingLoss = loss - STATE.telomereMax;
-        STATE.codingIntegrity = Math.max(0, 100 - codingLoss);
-    } else {
-        STATE.codingIntegrity = 100;
-    }
+    // UI Text
+    document.getElementById('divCount').innerText = Math.floor(state.division);
+    document.getElementById('slider').value = state.division;
 
-    // Update UI text
-    document.getElementById('genSlider').value = STATE.division;
-    document.getElementById('genDisplay').innerText = STATE.division;
-    document.getElementById('teloLength').innerText = Math.round(STATE.telomereCurrent) + "%";
-    
-    const statusEl = document.getElementById('cellStatus');
-    if (STATE.division >= 50) {
-        statusEl.innerText = "Senescence";
-        statusEl.style.color = "#ef4444"; // Danger
-    } else if (STATE.division > 40) {
-        statusEl.innerText = "Critical";
-        statusEl.style.color = "#f59e0b"; // Warning
+    const statusEl = document.getElementById('statusText');
+    if(state.division >= 50) {
+        statusEl.innerText = "Senescence (Apoptosis)";
+        statusEl.style.color = "#BC4B51";
+    } else if (state.division > 40) {
+        statusEl.innerText = "Critical Length";
+        statusEl.style.color = "#D84315";
     } else {
-        statusEl.innerText = "Healthy";
-        statusEl.style.color = "#10b981"; // Success
+        statusEl.innerText = "Healthy / Replicating";
+        statusEl.style.color = "#6D4C41";
     }
 
     draw();
 }
 
-// Drawing Functions
 function draw() {
-    drawChromosome();
-    drawGraph();
-}
-
-function drawChromosome() {
-    const ctx = chromoCtx;
-    const w = chromoCanvas.width;
-    const h = chromoCanvas.height;
-    
-    ctx.clearRect(0, 0, w, h);
-    
-    // Center logic
+    // 1. Draw Chromosome
+    const w = mainCanvas.width;
+    const h = mainCanvas.height;
     const cy = h / 2;
-    const totalWidth = w * 0.8;
-    const startX = (w - totalWidth) / 2;
+    
+    mainCtx.clearRect(0,0,w,h);
+
+    // Initial Full Length (80% of screen)
+    const maxW = w * 0.85;
     const thickness = 40;
+    
+    // Calculate shortening
+    // Loss per division. Let's say we lose 1.5% of total length per division
+    const lossPct = state.division * 1.5; 
+    
+    // The "Coding" part is fixed size in center, the "Telomere" part shrinks
+    const codingWidth = maxW * 0.6; // 60% is coding, never changes (until death)
+    const maxTeloWidth = (maxW - codingWidth) / 2;
+    
+    // Current Telo Width
+    let currentTeloWidth = maxTeloWidth * (1 - (lossPct / (100 * (maxTeloWidth/maxW)*2.5) )); 
+    if(currentTeloWidth < 0) currentTeloWidth = 0;
 
-    // Draw "Ghost" Outline (Original Size)
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5, 5]);
-    ctx.strokeRect(startX, cy - thickness/2, totalWidth, thickness);
-    ctx.setLineDash([]); // Reset
+    const startX = (w - (codingWidth + currentTeloWidth*2)) / 2;
 
-    // Calculate dynamic widths based on percentages
-    // Total physical width represents 100 units of coding + 100 units of telomere (50 each side)
-    // Scale factor
-    const scale = totalWidth / 150; // Arbitrary scaling 
+    // Draw Coding DNA (Center)
+    mainCtx.fillStyle = colCoding;
+    // rounded rect
+    roundRect(mainCtx, startX + currentTeloWidth, cy - thickness/2, codingWidth, thickness, 0);
+    mainCtx.fill();
     
-    // Coding DNA (Middle Blue) - shrinks if integrity lost
-    const currentCodingW = (100 * (STATE.codingIntegrity/100)) * scale;
-    
-    // Telomere DNA (Ends Pink)
-    const oneSideTelomere = (STATE.telomereCurrent / 2) * scale;
-    
-    // Draw Coding Section (Centered)
-    const codingStartX = (w / 2) - (currentCodingW / 2);
-    
-    // Styles
-    const codingColor = STATE.codingIntegrity < 100 ? '#ef4444' : '#3b82f6';
-    
-    // Draw Center (Coding)
-    ctx.fillStyle = codingColor;
-    roundRect(ctx, codingStartX, cy - thickness/2, currentCodingW, thickness, 4);
-    ctx.fill();
+    // Text on Chromosome
+    mainCtx.fillStyle = '#FFFFFF';
+    mainCtx.font = 'bold 12px Arial';
+    mainCtx.textAlign = 'center';
+    mainCtx.fillText("Coding DNA", w/2, cy + 4);
 
-    // Draw Left Telomere
-    if (oneSideTelomere > 0) {
-        ctx.fillStyle = '#ec4899';
-        // Connect to left of coding
-        roundRect(ctx, codingStartX - oneSideTelomere, cy - thickness/2, oneSideTelomere, thickness, {tl:10, bl:10, tr:0, br:0});
-        ctx.fill();
+    // Draw Telomeres (Ends)
+    if(currentTeloWidth > 0) {
+        mainCtx.fillStyle = colTelo;
         
-        // Label TTAGGG
-        if (oneSideTelomere > 20) {
-            ctx.fillStyle = 'white';
-            ctx.font = '10px monospace';
-            ctx.fillText("TTAGGG", codingStartX - oneSideTelomere + 5, cy + 4);
-        }
+        // Left Cap
+        mainCtx.beginPath();
+        mainCtx.moveTo(startX + currentTeloWidth, cy - thickness/2);
+        mainCtx.lineTo(startX + currentTeloWidth, cy + thickness/2);
+        mainCtx.lineTo(startX + 5, cy + thickness/2);
+        mainCtx.quadraticCurveTo(startX, cy + thickness/2, startX, cy);
+        mainCtx.quadraticCurveTo(startX, cy - thickness/2, startX + 5, cy - thickness/2);
+        mainCtx.fill();
+
+        // Right Cap
+        let rightX = startX + currentTeloWidth + codingWidth;
+        mainCtx.beginPath();
+        mainCtx.moveTo(rightX, cy - thickness/2);
+        mainCtx.lineTo(rightX, cy + thickness/2);
+        mainCtx.lineTo(rightX + currentTeloWidth - 5, cy + thickness/2);
+        mainCtx.quadraticCurveTo(rightX + currentTeloWidth, cy + thickness/2, rightX + currentTeloWidth, cy);
+        mainCtx.quadraticCurveTo(rightX + currentTeloWidth, cy - thickness/2, rightX + currentTeloWidth - 5, cy - thickness/2);
+        mainCtx.fill();
     }
 
-    // Draw Right Telomere
-    if (oneSideTelomere > 0) {
-        ctx.fillStyle = '#ec4899';
-        // Connect to right of coding
-        roundRect(ctx, codingStartX + currentCodingW, cy - thickness/2, oneSideTelomere, thickness, {tl:0, bl:0, tr:10, br:10});
-        ctx.fill();
-        
-         // Label TTAGGG
-         if (oneSideTelomere > 20) {
-            ctx.fillStyle = 'white';
-            ctx.font = '10px monospace';
-            ctx.textAlign = 'right';
-            ctx.fillText("TTAGGG", codingStartX + currentCodingW + oneSideTelomere - 5, cy + 4);
-            ctx.textAlign = 'left';
-        }
-    }
-
-    // Labels
-    ctx.fillStyle = '#64748b';
-    ctx.font = '12px Inter';
-    ctx.textAlign = 'center';
-    
-    if (STATE.division < 50) {
-        ctx.fillText("Coding DNA Region", w/2, cy - 30);
-        ctx.fillStyle = '#ec4899';
-        ctx.fillText("Telomere Caps", w/2, cy + 35);
-    } else {
-        ctx.fillStyle = '#ef4444';
-        ctx.fillText("DATA LOSS / SENESCENCE", w/2, cy - 30);
-    }
-    
-    ctx.textAlign = 'left'; // Reset
+    // 2. Draw Graph
+    drawGraph();
 }
 
 function drawGraph() {
     const ctx = graphCtx;
     const w = graphCanvas.width;
     const h = graphCanvas.height;
-    const pad = 30;
+    const pad = 25;
 
-    ctx.clearRect(0, 0, w, h);
+    ctx.clearRect(0,0,w,h);
 
     // Axes
-    ctx.beginPath();
-    ctx.strokeStyle = '#cbd5e1';
+    ctx.strokeStyle = '#A1887F';
     ctx.lineWidth = 1;
+    ctx.beginPath();
     ctx.moveTo(pad, 10);
     ctx.lineTo(pad, h - pad);
     ctx.lineTo(w - 10, h - pad);
     ctx.stroke();
 
-    // Hayflick limit Line (Vertical at 50)
-    const xLimit = pad + (50 / 55) * (w - pad - 10);
+    // Plot Line
+    ctx.strokeStyle = colGraphLine;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.strokeStyle = '#ef4444';
-    ctx.setLineDash([4, 4]);
-    ctx.moveTo(xLimit, 10);
-    ctx.lineTo(xLimit, h - pad);
+    
+    const maxGen = 55;
+    
+    for(let i=0; i<=maxGen; i++) {
+        const x = pad + (i / maxGen) * (w - pad - 10);
+        // Linear decay logic matching the visual
+        let yPct = 1 - (i * 0.018); 
+        if(yPct < 0) yPct = 0;
+        
+        const y = (h - pad) - (yPct * (h - pad - 20));
+        
+        if(i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+
+    // Limit Line
+    const limitX = pad + (50 / maxGen) * (w - pad - 10);
+    ctx.strokeStyle = '#BC4B51';
+    ctx.setLineDash([2,2]);
+    ctx.beginPath();
+    ctx.moveTo(limitX, 10);
+    ctx.lineTo(limitX, h - pad);
     ctx.stroke();
     ctx.setLineDash([]);
-    
-    ctx.fillStyle = '#ef4444';
-    ctx.font = '10px Inter';
-    ctx.fillText("Hayflick Limit", xLimit - 60, 20);
 
-    // Labels
-    ctx.fillStyle = '#64748b';
-    ctx.fillText("Length", 0, 20);
-    ctx.fillText("Divisions", w - 50, h - 5);
+    // Current Dot
+    const curX = pad + (state.division / maxGen) * (w - pad - 10);
+    let curYPct = 1 - (state.division * 0.018);
+    if(curYPct < 0) curYPct = 0;
+    const curY = (h - pad) - (curYPct * (h - pad - 20));
 
-    // Draw Plot Line
+    ctx.fillStyle = '#BC4B51';
     ctx.beginPath();
-    ctx.strokeStyle = '#6366f1';
-    ctx.lineWidth = 3;
-
-    for(let i=0; i<=55; i++) {
-        const x = pad + (i / 55) * (w - pad - 10);
-        
-        let yVal = 100 - (i * STATE.lossPerDiv);
-        if (yVal < 0) yVal = 0; // Clamp graph at 0
-
-        const y = (h - pad) - ((yVal / 100) * (h - pad - 20));
-
-        if (i===0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // Current Pos Dot
-    const curX = pad + (STATE.division / 55) * (w - pad - 10);
-    let curYVal = 100 - (STATE.division * STATE.lossPerDiv);
-    if(curYVal < 0) curYVal = 0;
-    const curY = (h - pad) - ((curYVal / 100) * (h - pad - 20));
-
-    ctx.beginPath();
-    ctx.arc(curX, curY, 6, 0, Math.PI*2);
-    ctx.fillStyle = '#ec4899';
+    ctx.arc(curX, curY, 4, 0, Math.PI*2);
     ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
 }
 
-/**
- * Utility for rounded rectangles
- */
+// Utility
 function roundRect(ctx, x, y, width, height, radius) {
-    if (typeof radius === 'undefined') radius = 5;
-    if (typeof radius === 'number') {
-        radius = {tl: radius, tr: radius, br: radius, bl: radius};
-    }
     ctx.beginPath();
-    ctx.moveTo(x + radius.tl, y);
-    ctx.lineTo(x + width - radius.tr, y);
-    ctx.quadraticCurveTo(x + width, y, x + width, y + radius.tr);
-    ctx.lineTo(x + width, y + height - radius.br);
-    ctx.quadraticCurveTo(x + width, y + height, x + width - radius.br, y + height);
-    ctx.lineTo(x + radius.bl, y + height);
-    ctx.quadraticCurveTo(x, y + height, x, y + height - radius.bl);
-    ctx.lineTo(x, y + radius.tl);
-    ctx.quadraticCurveTo(x, y, x + radius.tl, y);
+    ctx.rect(x, y, width, height);
     ctx.closePath();
 }
 
-// Interaction Event Listeners
-const slider = document.getElementById('genSlider');
-const resetBtn = document.getElementById('resetBtn');
-const autoBtn = document.getElementById('autoBtn');
+// Events
+const slider = document.getElementById('slider');
+const btnPlay = document.getElementById('btnPlay');
+const btnReset = document.getElementById('btnReset');
 
 slider.addEventListener('input', (e) => {
-    STATE.isPlaying = false; // Stop auto if user interacts
-    autoBtn.innerText = "Auto-Replicate";
-    updateState(parseInt(e.target.value));
+    state.isPlaying = false;
+    btnPlay.innerText = "Resume";
+    update(e.target.value);
 });
 
-resetBtn.addEventListener('click', () => {
-    STATE.isPlaying = false;
-    autoBtn.innerText = "Auto-Replicate";
-    updateState(0);
-});
-
-autoBtn.addEventListener('click', () => {
-    if (STATE.isPlaying) {
-        STATE.isPlaying = false;
-        autoBtn.innerText = "Auto-Replicate";
+btnPlay.addEventListener('click', () => {
+    if(state.isPlaying) {
+        state.isPlaying = false;
+        btnPlay.innerText = "Resume";
+        cancelAnimationFrame(state.animId);
     } else {
-        if (STATE.division >= 55) updateState(0); // Restart if at end
-        STATE.isPlaying = true;
-        autoBtn.innerText = "Pause";
+        if(state.division >= 55) update(0);
+        state.isPlaying = true;
+        btnPlay.innerText = "Pause";
         loop();
     }
 });
 
-function loop() {
-    if (!STATE.isPlaying) return;
+btnReset.addEventListener('click', () => {
+    state.isPlaying = false;
+    btnPlay.innerText = "Start Replication";
+    cancelAnimationFrame(state.animId);
+    update(0);
+});
 
-    if (STATE.division < 55) {
-        updateState(STATE.division + 0.2); // Float allows smooth slide
-        STATE.animFrame = requestAnimationFrame(loop);
+function loop() {
+    if(!state.isPlaying) return;
+    
+    if(state.division < 55) {
+        update(state.division + 0.1);
+        state.animId = requestAnimationFrame(loop);
     } else {
-        STATE.isPlaying = false;
-        autoBtn.innerText = "Restart";
+        state.isPlaying = false;
+        btnPlay.innerText = "Restart";
     }
 }
 
-// Initialize
+// Init
 resize();
-updateState(0);
+update(0);
 
 </script>
 </body>
